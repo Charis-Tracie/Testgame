@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💖 Bestie Game 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: #ff6b9d;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(255,107,157,0.3);
+        }
+
+        .subtitle {
+            color: #764ba2;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            margin: 10px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(255,107,157,0.4);
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255,107,157,0.6);
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        /* Catch Hearts Game */
+        #hearts-game {
+            position: relative;
+            height: 400px;
+            background: linear-gradient(180deg, #ffeef8 0%, #fff0f5 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .basket {
+            position: absolute;
+            bottom: 10px;
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff6b9d, #ffa8c5);
+            border-radius: 10px 10px 50% 50%;
+            transition: left 0.1s;
+            box-shadow: 0 5px 15px rgba(255,107,157,0.3);
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 30px;
+            cursor: pointer;
+            animation: fall linear;
+        }
+
+        @keyframes fall {
+            to {
+                top: 100%;
+            }
+        }
+
+        .score {
+            font-size: 1.5em;
+            color: #ff6b9d;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        /* Quiz Game */
+        .quiz-option {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            width: 100%;
+        }
+
+        .quiz-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        .quiz-option.correct {
+            background: linear-gradient(135deg, #56ab2f, #a8e063);
+        }
+
+        .quiz-option.wrong {
+            background: linear-gradient(135deg, #eb3349, #f45c43);
+        }
+
+        /* Story Game */
+        .story-text {
+            font-size: 1.2em;
+            color: #333;
+            margin: 20px 0;
+            line-height: 1.6;
+            padding: 20px;
+            background: #ffeef8;
+            border-radius: 15px;
+        }
+
+        .story-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .story-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #ffa8c5, #ff6b9d);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            margin-top: 20px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .celebration {
+            position: fixed;
+            pointer-events: none;
+            font-size: 40px;
+            animation: celebrate 2s ease-out;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                width: 95%;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            #hearts-game {
+                height: 300px;
+            }
+
+            .menu-btn {
+                padding: 15px 30px;
+                font-size: 1em;
+            }
+
+            .back-btn {
+                position: sticky;
+                bottom: 10px;
+                width: calc(100% - 40px);
+                margin: 20px auto;
+                display: block;
+            }
+        }
+
+        .celebration {
+            position: fixed;
+            pointer-events: none;
+            font-size: 40px;
+            animation: celebrate 2s ease-out;
+        }
+
+
+        @keyframes celebrate {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-200px) rotate(360deg);
+            }
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            border-radius: 50%;
+            animation: sparkle 1s ease-out;
+        }
+
+        @keyframes sparkle {
+            0% {
+                opacity: 1;
+                transform: scale(0);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(2);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="menu" class="game-screen active">
+            <h1>💖 Bestie Game 💖</h1>
+            <p class="subtitle">Choose your adventure!</p>
+            <button class="menu-btn" onclick="startGame('hearts')">❤️ Catch Hearts</button>
+            <button class="menu-btn" onclick="startGame('quiz')">🎯 Friendship Quiz</button>
+            <button class="menu-btn" onclick="startGame('story')">📖 Our Story</button>
+        </div>
+
+        <div id="hearts-screen" class="game-screen">
+            <h2>❤️ Catch the Hearts! ❤️</h2>
+            <p>Use arrow keys or click/tap to move!</p>
+            <div class="score">Score: <span id="score">0</span></div>
+            <div class="score">Time: <span id="timer">30</span>s</div>
+            <div id="hearts-game">
+                <div class="basket" id="basket"></div>
+            </div>
+            <button class="back-btn" onclick="backToMenu()">Back to Menu</button>
+        </div>
+
+        <div id="quiz-screen" class="game-screen">
+            <h2>🎯 How Well Do You Know Me? 🎯</h2>
+            <div id="quiz-content"></div>
+            <button class="back-btn" onclick="backToMenu()">Back to Menu</button>
+        </div>
+
+        <div id="story-screen" class="game-screen">
+            <h2>📖 Our Friendship Story 📖</h2>
+            <div class="story-text" id="story-text"></div>
+            <div id="story-choices"></div>
+            <button class="back-btn" onclick="backToMenu()">Back to Menu</button>
+        </div>
+    </div>
+
+    <script>
+        let currentGame = null;
+        let score = 0;
+        let timer = 30;
+        let gameInterval;
+        let basketPosition = 260;
+        let quizScore = 0;
+        let currentQuestion = 0;
+
+        // Quiz questions - CUSTOMIZE THESE FOR YOUR FRIEND!
+        const quizQuestions = [
+            {
+                question: "What's my favorite color?",
+                options: ["Purple 💜", "Pink 💗", "navyblue 💙", "Green 💚"],
+                correct: 2 // Change this to the correct answer index (0-3)
+            },
+            {
+                question: "What do I love doing on weekends?",
+                options: ["Gaming 🎮", "Reading 📚", "Shopping 🛍️", "Sleeping 😴"],
+                correct: 3
+            },
+            {
+                question: "What's my favorite food?",
+                options: ["Waru 🥔", "Chapati 🫓", "Indomie 🍝", "hotdog 🌭"],
+                correct: 0
+            },
+            {
+                question: "What can me laugh infront of a serious crowd?",
+                options: ["Puns 😄", "Memes 😂", " video jokes 🤣", "Cat videos 🐱"],
+                correct: 2
+            },
+            {
+                question: "What's my dream destination?",
+                options: ["Paris 🗼", "Tokyo 🏯", "New York 🗽", "UK 🏝️"],
+                correct: 3
+            }
+        ];
+
+        // Story data
+        const storyData = {
+            start: {
+                text: "The name i like calling you most?",
+                choices: [
+                    { text: "Kairetu!😍 ", next: "cafe" },
+                    { text: "Priscilla!😍 ", next: "park" }
+                ]
+            },
+            cafe: {
+                text: "You both decide to meet at Chafua! ☕What are we likely to order?",
+                choices: [
+                    { text: "Chapomayai! 😍", next: "shopping" },
+                    { text: "smocha!😍 ", next: "shopping" }
+                ]
+            },
+            park: {
+                text: "What does she like doing! 🌸",
+                choices: [
+                    { text: "Shopping!🧺 ", next: "picnic" },
+                    { text: "Listening to music! 🎵", next: "picnic" }
+                ]
+            },
+            shopping: {
+                text: "One thing you wish we did together! 💝",
+                choices: [
+                    { text: "Have matching bracelets! 👯", next: "ending1" },
+                    { text: "Go for a picnic💖 /eat🌭 /laugh /talk! 💕", next: "ending2" }
+                ]
+            },
+            picnic: {
+                text: "One thing you wish we did together! 💝 ",
+                choices: [
+                    { text: "Have matching bracelets! 👯💖", next: "ending1" },
+                    { text: "Go for a picnic💖 /eat🌭 /laugh /talk💕! ⭐", next: "ending2" }
+                ]
+            },
+            ending1: {
+                text: " Both of us wear a matching bracelets and take a million selfies! 📸 Best day ever! Our friendship is UNBREAKABLE! 👯‍♀️💕✨",
+                choices: [
+                    { text: "Play Again! 🔄", next: "start" }
+                ]
+            },
+            ending2: {
+                text: "We watch the sunset together, making plans for more adventures! 🌅 Our friendship is PURE MAGIC! 🌟💝✨",
+                choices: [
+                    { text: "Play Again! 🔄", next: "start" }
+                ]
+            }
+        };
+
+        function startGame(game) {
+            currentGame = game;
+            document.getElementById('menu').classList.remove('active');
+            
+            if (game === 'hearts') {
+                document.getElementById('hearts-screen').classList.add('active');
+                startHeartsGame();
+            } else if (game === 'quiz') {
+                document.getElementById('quiz-screen').classList.add('active');
+                startQuiz();
+            } else if (game === 'story') {
+                document.getElementById('story-screen').classList.add('active');
+                loadStory('start');
+            }
+        }
+
+        function backToMenu() {
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById('menu').classList.add('active');
+            
+            if (currentGame === 'hearts') {
+                clearInterval(gameInterval);
+                document.querySelectorAll('.heart').forEach(h => h.remove());
+                score = 0;
+                timer = 30;
+            }
+            currentGame = null;
+        }
+
+        // HEARTS GAME
+        function startHeartsGame() {
+            score = 0;
+            timer = 30;
+            basketPosition = 260;
+            document.getElementById('score').textContent = score;
+            document.getElementById('timer').textContent = timer;
+            document.getElementById('basket').style.left = basketPosition + 'px';
+            
+            gameInterval = setInterval(() => {
+                timer--;
+                document.getElementById('timer').textContent = timer;
+                
+                if (timer <= 0) {
+                    clearInterval(gameInterval);
+                    celebrate();
+                    setTimeout(() => {
+                        alert(`💖 Amazing! You caught ${score} hearts! 💖`);
+                    }, 500);
+                } else if (Math.random() > 0.7) {
+                    spawnHeart();
+                }
+            }, 1000);
+
+            document.addEventListener('keydown', moveBasket);
+            document.getElementById('hearts-game').addEventListener('click', moveBasketToClick);
+        }
+
+        function spawnHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '❤️';
+            heart.style.left = Math.random() * 520 + 'px';
+            heart.style.top = '-40px';
+            heart.style.animationDuration = (2 + Math.random() * 2) + 's';
+            
+            document.getElementById('hearts-game').appendChild(heart);
+            
+            heart.addEventListener('click', () => catchHeart(heart));
+            
+            const checkCollision = setInterval(() => {
+                const heartRect = heart.getBoundingClientRect();
+                const basketRect = document.getElementById('basket').getBoundingClientRect();
+                
+                if (heartRect.bottom >= basketRect.top &&
+                    heartRect.right >= basketRect.left &&
+                    heartRect.left <= basketRect.right &&
+                    heartRect.top <= basketRect.bottom) {
+                    catchHeart(heart);
+                    clearInterval(checkCollision);
+                }
+                
+                if (heartRect.top > window.innerHeight) {
+                    heart.remove();
+                    clearInterval(checkCollision);
+                }
+            }, 50);
+        }
+
+        function catchHeart(heart) {
+            score++;
+            document.getElementById('score').textContent = score;
+            createSparkles(heart.getBoundingClientRect().left, heart.getBoundingClientRect().top);
+            heart.remove();
+        }
+
+        function moveBasket(e) {
+            if (e.key === 'ArrowLeft' && basketPosition > 0) {
+                basketPosition -= 30;
+            } else if (e.key === 'ArrowRight' && basketPosition < 520) {
+                basketPosition += 30;
+            }
+            document.getElementById('basket').style.left = basketPosition + 'px';
+        }
+
+        function moveBasketToClick(e) {
+            const gameRect = document.getElementById('hearts-game').getBoundingClientRect();
+            basketPosition = e.clientX - gameRect.left - 40;
+            basketPosition = Math.max(0, Math.min(520, basketPosition));
+            document.getElementById('basket').style.left = basketPosition + 'px';
+        }
+
+        // QUIZ GAME
+        function startQuiz() {
+            currentQuestion = 0;
+            quizScore = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= quizQuestions.length) {
+                celebrate();
+                document.getElementById('quiz-content').innerHTML = `
+                    <h3>🎉 Quiz Complete! 🎉</h3>
+                    <p style="font-size: 1.5em; color: #ff6b9d; margin: 20px 0;">
+                        You got ${quizScore} out of ${quizQuestions.length} correct!
+                    </p>
+                    <p style="font-size: 1.2em; color: #764ba2;">
+                        ${quizScore === quizQuestions.length ? "You know me SO well! 💕" : 
+                          quizScore >= quizQuestions.length / 2 ? "Not bad! We should hang out more! 😊" : 
+                          "Haha, we need more bestie time! 💖"}
+                    </p>
+                    <button class="quiz-option" onclick="startQuiz()">Play Again!</button>
+                `;
+                return;
+            }
+
+            const q = quizQuestions[currentQuestion];
+            let html = `<h3 style="color: #764ba2; margin: 20px 0;">Question ${currentQuestion + 1}/${quizQuestions.length}</h3>`;
+            html += `<p style="font-size: 1.3em; margin: 20px 0;">${q.question}</p>`;
+            
+            q.options.forEach((option, index) => {
+                html += `<button class="quiz-option" onclick="checkAnswer(${index})">${option}</button>`;
+            });
+            
+            document.getElementById('quiz-content').innerHTML = html;
+        }
+
+        function checkAnswer(selected) {
+            const q = quizQuestions[currentQuestion];
+            const buttons = document.querySelectorAll('.quiz-option');
+            
+            if (selected === q.correct) {
+                quizScore++;
+                buttons[selected].classList.add('correct');
+                createSparkles(window.innerWidth / 2, window.innerHeight / 2);
+            } else {
+                buttons[selected].classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+            }
+            
+            buttons.forEach(btn => btn.disabled = true);
+            
+            setTimeout(() => {
+                currentQuestion++;
+                showQuestion();
+            }, 1500);
+        }
+
+        // STORY GAME
+        function loadStory(scene) {
+            const story = storyData[scene];
+            document.getElementById('story-text').textContent = story.text;
+            
+            const choicesDiv = document.getElementById('story-choices');
+            choicesDiv.innerHTML = '';
+            
+            story.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'story-btn';
+                btn.textContent = choice.text;
+                btn.onclick = () => {
+                    createSparkles(window.innerWidth / 2, window.innerHeight / 2);
+                    setTimeout(() => loadStory(choice.next), 300);
+                };
+                choicesDiv.appendChild(btn);
+            });
+
+            if (scene.includes('ending')) {
+                celebrate();
+            }
+        }
+
+        // EFFECTS
+        function createSparkles(x, y) {
+            for (let i = 0; i < 6; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = x + (Math.random() - 0.5) * 50 + 'px';
+                sparkle.style.top = y + (Math.random() - 0.5) * 50 + 'px';
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        }
+
+        function celebrate() {
+            const emojis = ['💖', '✨', '🌟', '💕', '🎉', '⭐', '💝'];
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const celebration = document.createElement('div');
+                    celebration.className = 'celebration';
+                    celebration.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    celebration.style.left = Math.random() * window.innerWidth + 'px';
+                    celebration.style.top = window.innerHeight + 'px';
+                    document.body.appendChild(celebration);
+                    setTimeout(() => celebration.remove(), 2000);
+                }, i * 100);
+            }
+        }
+    </script>
+</body>
+</html>
